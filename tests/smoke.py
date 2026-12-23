@@ -28,19 +28,19 @@ def pdb(file, coords, k):
 def fixture(root):
     base = root / "interim"
     rng = np.random.default_rng(123)
-    for k in range(1, 13):
-        if k == 12:
+    for k in range(1, 12):
+        if k == 11:
             ref = base / "casp16/targets/T1234.pdb"
             stem = base / "casp16/predictions/T1234TS001"
         else:
-            folder = base / ("deepaccnet" if k == 1 else "3drobot") / str(k)
+            folder = base / "3drobot" / str(k)
             ref = folder / "native.pdb"
             stem = folder / "decoy"
         pos = rng.normal(size=(24, 3)) * 3
         pdb(ref, pos, k)
         for j in range(7):
             pdb(
-                Path(str(stem) + f"_{j}" + ("" if k == 12 else ".pdb")),
+                Path(str(stem) + f"_{j}" + ("" if k == 11 else ".pdb")),
                 pos + rng.normal(size=pos.shape) * (0.1 + j * 0.4),
                 k,
             )
@@ -53,7 +53,16 @@ def check(device):
         fixture(root)
         info = prepare(root)
         parts, groups = indices(info)
-        assert len(parts["external"]) == 7 and len(parts["train"]) == 49
+        assert {key: len(ids) for key, ids in parts.items()} == {
+            "train": 42,
+            "validation": 14,
+            "internal": 14,
+            "external": 7,
+        }
+        for record in info["records"]:
+            assert record["source"] == (
+                "casp16" if record["split"] == "external" else "3drobot"
+            )
         assert not info["excluded"]
         arr = {
             k: np.load(root / "processed" / (k + ".npy"), mmap_mode="r")

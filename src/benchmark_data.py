@@ -14,9 +14,10 @@ from pathlib import Path
 import numpy as np
 from threadpoolctl import threadpool_limits
 
+from .protocol import SPLIT_SOURCES
 from .structure import Reference, features, read
 
-SOURCES = ("deepaccnet", "3drobot", "casp16")
+SOURCES = ("3drobot", "casp16")
 CASP = re.compile(r"^(T\d{4}(?:v\d+)?)(?=TS|[._-]|$)", re.I)
 EXT = re.compile(r"\.(?:pdb|ent|cif|mmcif)(?:\.gz)?$", re.I)
 NATIVE = re.compile(
@@ -40,7 +41,9 @@ def discover(root, issues):
 
     def add(src, key, ref, paths):
         if src not in SOURCES:
-            raise ValueError(src)
+            raise ValueError(
+                f"Unexpected source {src!r} in pairs.csv. Use only 3drobot and casp16."
+            )
         if (src, key) in groups and groups[src, key][0] != ref:
             raise ValueError(f"multiple references for {key}")
         groups.setdefault((src, key), (ref, []))[1].extend(paths)
@@ -57,58 +60,58 @@ def discover(root, issues):
                 )
     else:
         base = root / "interim"
-        for src in SOURCES[:2]:
-            refs = {}
-            dirs = []
-            for here, sub, files in os.walk(base / src):
-                sub.sort()
-                folder = Path(here)
-                names = sorted(
-                    f
-                    for f in files
-                    if (
-                        EXT.search(f)
-                        or f.lower() in ("native", "nat", "native.gz", "nat.gz")
-                    )
-                    and not f.startswith(".")
+        src = "3drobot"
+        refs = {}
+        dirs = []
+        for here, sub, files in os.walk(base / src):
+            sub.sort()
+            folder = Path(here)
+            names = sorted(
+                f
+                for f in files
+                if (
+                    EXT.search(f)
+                    or f.lower() in ("native", "nat", "native.gz", "nat.gz")
                 )
-                if not names:
-                    if files and not sub:
-                        issues.append(
-                            [
-                                src,
-                                str(folder),
-                                f"No structures, example filename: {files[0]}",
-                            ]
-                        )
-                    continue
-                native = [
-                    f
-                    for f in names
-                    if NATIVE.search(EXT.sub("", f))
-                    or EXT.sub("", f).lower() == folder.name.lower()
-                ]
-                if len(native) > 1:
-                    raise ValueError(
-                        f"Ambiguous references in {folder}. Supply data/manifests/pairs.csv"
-                    )
-                if native:
-                    refs[folder] = folder / native[0]
-                dirs.append((folder, names))
-            for folder, names in dirs:
-                parent = next((p for p in [folder, *folder.parents] if p in refs), None)
-                if parent is None:
+                and not f.startswith(".")
+            )
+            if not names:
+                if files and not sub:
                     issues.append(
-                        [src, str(folder), "no recognizable native, supply pairs.csv"]
+                        [
+                            src,
+                            str(folder),
+                            f"No structures, example filename: {files[0]}",
+                        ]
                     )
-                    continue
-                ref = refs[parent]
-                add(
-                    src,
-                    parent.relative_to(base / src).as_posix(),
-                    ref,
-                    [folder / f for f in names if folder / f != ref],
+                continue
+            native = [
+                f
+                for f in names
+                if NATIVE.search(EXT.sub("", f))
+                or EXT.sub("", f).lower() == folder.name.lower()
+            ]
+            if len(native) > 1:
+                raise ValueError(
+                    f"Ambiguous references in {folder}. Supply data/manifests/pairs.csv"
                 )
+            if native:
+                refs[folder] = folder / native[0]
+            dirs.append((folder, names))
+        for folder, names in dirs:
+            parent = next((p for p in [folder, *folder.parents] if p in refs), None)
+            if parent is None:
+                issues.append(
+                    [src, str(folder), "no recognizable native, supply pairs.csv"]
+                )
+                continue
+            ref = refs[parent]
+            add(
+                src,
+                parent.relative_to(base / src).as_posix(),
+                ref,
+                [folder / f for f in names if folder / f != ref],
+            )
         refs = {}
         for p in sorted((base / "casp16/targets").rglob("*")):
             m = CASP.match(p.name)
@@ -184,15 +187,9 @@ def split(groups, issues):
     }
     out = {}
     for seq, keys in by_sequence.items():
-        part = (
-            "external"
-            if any(k[0] == "casp16" for k in keys)
-            else assignments.get(seq, "train")
-        )
+        part = "external" if any(k[0] == "casp16" for k in keys) else assignments[seq]
         for key in keys:
-            if (part == "external" and key[0] != "casp16") or (
-                part != "train" and key[0] == "deepaccnet"
-            ):
+            if key[0] != SPLIT_SOURCES[part]:
                 issues.append(
                     [*key, "excluded reference sequence overlap with " + part]
                 )
@@ -238,6 +235,23 @@ def cache_one(job):
         return key, file, len(z["ids"]), json.loads(str(z["errors"]))
 
 
+def validate_records(records):
+    """Validate both fresh splits and cached manifests before any training."""
+    seen = {}
+    start = 0
+    for row in records:
+        part = row["split"]
+        if part not in SPLIT_SOURCES or row["source"] != SPLIT_SOURCES[part]:
+            raise ValueError(f"Invalid source for {part}. Rebuild with --refresh")
+        if seen.setdefault(row["sequence"], part) != part:
+            raise ValueError("Reference sequence appears in different splits")
+        if row["start"] != start or row["count"] <= 0:
+            raise ValueError("Invalid split row ranges. Rebuild with --refresh")
+        start += row["count"]
+    if set(seen.values()) != set(SPLIT_SOURCES):
+        raise ValueError("Incomplete usable datasets. Review issues.csv")
+
+
 def prepare(root, refresh=False, scan=False, workers=1):
     dest = root / "processed"
     info = dest / "index.json"
@@ -247,9 +261,10 @@ def prepare(root, refresh=False, scan=False, workers=1):
     )
     if info.exists() and not refresh and not scan:
         saved = json.loads(info.read_text())
-        if saved["version"] != version:
-            raise ValueError("Data code changed. Re-run with --refresh")
-        return saved
+        if saved["version"] == version:
+            validate_records(saved["records"])
+            return saved
+        print("Preprocessing changed. Rebuilding the 3DRobot/CASP16 cache.", flush=True)
     work = dest / "shards"
     work.mkdir(exist_ok=True, parents=True)
     issues = []
@@ -356,10 +371,7 @@ def prepare(root, refresh=False, scan=False, workers=1):
                 start += n
         for a in arrays.values():
             a.flush()
-        if {r["source"] for r in records} != set(SOURCES) or {
-            r["split"] for r in records
-        } != {"train", "validation", "internal", "external"}:
-            raise ValueError("Incomplete usable datasets. Review issues.csv")
+        validate_records(records)
         out = dict(
             version=version,
             fingerprint=fingerprint.hexdigest(),

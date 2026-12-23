@@ -1,4 +1,4 @@
-"""Run one complete model. See RUNNING.md for the benchmark protocol."""
+"""Train and validate on 3DRobot, then test on held-out 3DRobot and CASP16."""
 
 import os
 
@@ -15,7 +15,7 @@ from threadpoolctl import threadpool_limits
 
 import models
 from src.benchmark_data import indices, prepare
-from src.protocol import SEEDS, SIZES
+from src.protocol import SEEDS, SIZES, SPLIT_SOURCES
 from src.structure import TARGETS
 from src.train import choose_device, run
 
@@ -45,7 +45,12 @@ def main():
     parser.add_argument("--device", choices=["auto", "xpu", "cpu"], default="auto")
     parser.add_argument("--threads", default=8, type=int, choices=range(1, 9))
     parser.add_argument("--seeds", nargs="+", type=int, default=SEEDS)
-    parser.add_argument("--sizes", nargs="+", default=SIZES)
+    parser.add_argument(
+        "--sizes",
+        nargs="+",
+        default=SIZES,
+        help="3DRobot training sizes (default: " + ", ".join(SIZES) + ")",
+    )
     parser.add_argument(
         "--workers",
         type=int,
@@ -100,7 +105,7 @@ def main():
     parts, groups = indices(info)
     print(
         "Samples",
-        {p: len(ids) for p, ids in parts.items()},
+        {f"{SPLIT_SOURCES[p]}/{p}": len(parts[p]) for p in SPLIT_SOURCES},
         "excluded entries",
         info["excluded"],
         flush=True,

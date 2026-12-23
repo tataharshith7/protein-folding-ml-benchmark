@@ -9,7 +9,7 @@ from collections import defaultdict
 from pathlib import Path
 
 from models import NAMES, category
-from src.protocol import SEEDS, SIZES
+from src.protocol import SEEDS, SIZES, SPLIT_SOURCES
 
 MEASURES = (
     "relative_l2",
@@ -52,7 +52,11 @@ def combine(root, tag, partial=False):
             seen.add(key)
             if protocol is None:
                 protocol = sig["protocol"]
-            if sig["protocol"] != protocol or tuple(protocol["targets"]) != EXPECTED:
+            if (
+                sig["protocol"] != protocol
+                or tuple(protocol["targets"]) != EXPECTED
+                or protocol.get("split_sources") != SPLIT_SOURCES
+            ):
                 raise ValueError(f"Incompatible protocol in {file}")
             check = sig["train_hash"], data["n_train"]
             if train.setdefault((size, seed), check) != check:
@@ -85,6 +89,7 @@ def combine(root, tag, partial=False):
                             size=size,
                             seed=seed,
                             panel=panel,
+                            source=SPLIT_SOURCES[panel],
                             target=target,
                             n_train=data["n_train"],
                             n_test=test["n"],
@@ -118,7 +123,16 @@ def combine(root, tag, partial=False):
     for key, results in grouped.items():
         row = {
             k: results[0][k]
-            for k in ("model", "name", "category", "panel", "target", "size", "n_train")
+            for k in (
+                "model",
+                "name",
+                "category",
+                "panel",
+                "source",
+                "target",
+                "size",
+                "n_train",
+            )
         }
         row["seeds"] = len(results)
         for m in (*MEASURES, "train_seconds", "inference_seconds"):

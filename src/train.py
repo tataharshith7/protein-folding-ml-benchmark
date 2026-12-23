@@ -13,6 +13,7 @@ import models
 
 from .benchmark_data import atomic_json
 from .benchmark_metrics import evaluate
+from .protocol import SPLIT_SOURCES
 from .structure import TARGETS
 
 
@@ -123,14 +124,14 @@ def fit_neural(i, x, y, train, val, device, config, ckpt, seed, signature):
                 )
             opt.zero_grad(set_to_none=True)
             pred = net(tensor(x(ids), device))
-            truth = tensor(y[ids], device)
+            truth = tensor(y(ids), device)
             if pred.ndim == 3:
                 truth = truth[:, None, :]
             loss = (pred - truth).square().mean()
             loss.backward()
             nn.utils.clip_grad_norm_(net.parameters(), 1.0, foreach=False)
             opt.step()
-        score = float(np.mean((predict_ids(val)[:, 0] - y[val, 0]) ** 2))
+        score = float(np.mean((predict_ids(val)[:, 0] - y(val)[:, 0]) ** 2))
         if not np.isfinite(score):
             raise ValueError("Nonfinite validation score")
         wait += 1
@@ -184,7 +185,7 @@ def run(
     checkpoint = base / "checkpoints" / model / tag / (stem + ".pt")
     directory = base / "predictions" / model / tag
     signature = dict(
-        protocol=config,
+        protocol={**config, "split_sources": SPLIT_SOURCES},
         seed=seed,
         size=size,
         model=model,
@@ -216,10 +217,15 @@ def run(
 
     raw = arrays["y"]
     offset, scale = standardize(raw, train)
-    y = (raw - offset) / scale
+
+    # Only fetch labels for the selected training batch or validation set.
+    # The two test panels are read for scoring after fitting completes.
+    def y(ids):
+        return (raw[ids] - offset) / scale
+
     start = time.perf_counter()
     if i < 10:
-        fn, meta = fit_classical(i, x(train), y[train], device, seed, threads)
+        fn, meta = fit_classical(i, x(train), y(train), device, seed, threads)
 
         def predict(ids):
             return np.vstack([fn(x(b)) for b in chunks(ids, 4096)])
