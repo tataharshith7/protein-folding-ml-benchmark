@@ -1,0 +1,187 @@
+{
+  "backend": "torch + CPU linear algebra",
+  "category": "Linear",
+  "device": "xpu",
+  "hardware": "Intel(R) Graphics [0x7d51]",
+  "n_train": 5000,
+  "name": "Huber",
+  "parameters": 285,
+  "peak_xpu_mib": 3.3232421875,
+  "process_peak_rss_mib": 1347.4921875,
+  "rank": 50,
+  "signature": {
+    "model": "M05",
+    "protocol": {
+      "batch": 0,
+      "code": "22130c7d2d7165cea42605be6fdfa37f1a01880887df0a930a6c13f39f0b1d33",
+      "dataset": "81c13adfcc0468eb6dfda35af285f0f44feea6197b9e8249f1cdbe533cdb9d35",
+      "epochs": 20,
+      "patience": 4,
+      "split_sources": {
+        "external": "casp16",
+        "internal": "3drobot",
+        "train": "3drobot",
+        "validation": "3drobot"
+      },
+      "targets": [
+        "lddt_ca",
+        "rmsd_A",
+        "tm_fixed",
+        "gdt_ts_fixed",
+        "contact_recall"
+      ]
+    },
+    "seed": 2026,
+    "size": "5000",
+    "train_hash": "e0cd8ac1ba38570605d5a8e04ca91371b843d6a082e3f6c92a628413cb1f784f"
+  },
+  "tests": {
+    "external": {
+      "metrics": {
+        "contact_recall": {
+          "kendall": 0.2564580480296238,
+          "mae": 1.190587346158018,
+          "pearson": 0.06797942396212577,
+          "r2": -1331.8863513461017,
+          "ranking_groups": 19,
+          "relative_l2": 7.808392925035518,
+          "rmse": 6.650768782376921,
+          "spearman": 0.3811606020936612,
+          "top1_regret": 0.20075143885945804,
+          "top5_groups": 19,
+          "top5_success": 0.0
+        },
+        "gdt_ts_fixed": {
+          "kendall": 0.03643191036972603,
+          "mae": 1.4790994233034485,
+          "pearson": 0.043611478459303285,
+          "r2": -891.7264350122773,
+          "ranking_groups": 19,
+          "relative_l2": 9.245079565548407,
+          "rmse": 7.00358228260654,
+          "spearman": 0.05579793021885848,
+          "top1_regret": 0.313008510948796,
+          "top5_groups": 19,
+          "top5_success": 0.0
+        },
+        "lddt_ca": {
+          "kendall": 0.15349447107104652,
+          "mae": 1.1233174769434449,
+          "pearson": 0.08104479922159365,
+          "r2": -1061.607848315438,
+          "ranking_groups": 19,
+          "relative_l2": 6.286789173045518,
+          "rmse": 5.324902422734913,
+          "spearman": 0.22708952455985118,
+          "top1_regret": 0.25372856698538127,
+          "top5_groups": 19,
+          "top5_success": 0.05263157894736842
+        },
+        "rmsd_A": {
+          "kendall": 0.11984984865978505,
+          "mae": 23.365179794372366,
+          "pearson": 0.08017207270548686,
+          "r2": -22.696684502025505,
+          "ranking_groups": 19,
+          "relative_l2": 4.357750715630983,
+          "rmse": 98.90951530472695,
+          "spearman": 0.17227271431263644,
+          "top1_regret": 12.964126249677257,
+          "top5_groups": 19,
+          "top5_success": 0.05263157894736842
+        },
+        "tm_fixed": {
+          "kendall": 0.12060555182733522,
+          "mae": 1.4140631181428358,
+          "pearson": 0.042153311696073,
+          "r2": -937.5215652902265,
+          "ranking_groups": 19,
+          "relative_l2": 7.758592455899685,
+          "rmse": 6.388003955291174,
+          "spearman": 0.1783026786459046,
+          "top1_regret": 0.2905896388386425,
+          "top5_groups": 19,
+          "top5_success": 0.05263157894736842
+        }
+      },
+      "n": 6740,
+      "proteins": 19,
+      "seconds": 0.01763968799991744
+    },
+    "internal": {
+      "metrics": {
+        "contact_recall": {
+          "kendall": 0.4966960712088749,
+          "mae": 0.16280613879983624,
+          "pearson": 0.6869098766679982,
+          "r2": 0.4555989564486441,
+          "ranking_groups": 30,
+          "relative_l2": 0.35713721494602024,
+          "rmse": 0.20340254592715837,
+          "spearman": 0.6873125925283817,
+          "top1_regret": 0.1111258069674174,
+          "top5_groups": 30,
+          "top5_success": 0.5
+        },
+        "gdt_ts_fixed": {
+          "kendall": 0.4366772786511277,
+          "mae": 0.1401659679495626,
+          "pearson": 0.6349874616490315,
+          "r2": 0.3742153500541956,
+          "ranking_groups": 30,
+          "relative_l2": 0.2997659168945552,
+          "rmse": 0.1758316016692751,
+          "spearman": 0.6149171009720893,
+          "top1_regret": 0.1280277480681737,
+          "top5_groups": 30,
+          "top5_success": 0.5333333333333333
+        },
+        "lddt_ca": {
+          "kendall": 0.43682732473579844,
+          "mae": 0.11011578133702278,
+          "pearson": 0.6392279370800931,
+          "r2": 0.3888568724688415,
+          "ranking_groups": 30,
+          "relative_l2": 0.22648974773721442,
+          "rmse": 0.13743277746379495,
+          "spearman": 0.6152816606706022,
+          "top1_regret": 0.11426037947336833,
+          "top5_groups": 30,
+          "top5_success": 0.5666666666666667
+        },
+        "rmsd_A": {
+          "kendall": 0.3999373263695966,
+          "mae": 2.2059640354712804,
+          "pearson": 0.5780486251958348,
+          "r2": 0.3140838069468542,
+          "ranking_groups": 30,
+          "relative_l2": 0.3888151765082047,
+          "rmse": 2.732872782193519,
+          "spearman": 0.5714197721574459,
+          "top1_regret": 2.0479945768912633,
+          "top5_groups": 30,
+          "top5_success": 0.4666666666666667
+        },
+        "tm_fixed": {
+          "kendall": 0.47086803837557595,
+          "mae": 0.13000241941710314,
+          "pearson": 0.6632181754981173,
+          "r2": 0.4214227715896529,
+          "ranking_groups": 30,
+          "relative_l2": 0.2514017479460068,
+          "rmse": 0.16201642469497532,
+          "spearman": 0.6610152009122333,
+          "top1_regret": 0.10204171538352966,
+          "top5_groups": 30,
+          "top5_success": 0.5
+        }
+      },
+      "n": 9000,
+      "proteins": 30,
+      "seconds": 0.019253577999961635
+    }
+  },
+  "threads": 8,
+  "torch": "2.13.0+xpu",
+  "train_seconds": 0.6146280759999172
+}
