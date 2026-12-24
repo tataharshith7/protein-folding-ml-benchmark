@@ -1,0 +1,187 @@
+{
+  "backend": "torch + CPU linear algebra",
+  "category": "Linear",
+  "device": "xpu",
+  "hardware": "Intel(R) Graphics [0x7d51]",
+  "n_train": 30000,
+  "name": "Elastic net",
+  "parameters": 285,
+  "peak_xpu_mib": 5.376953125,
+  "process_peak_rss_mib": 1161.5625,
+  "rank": null,
+  "signature": {
+    "model": "M04",
+    "protocol": {
+      "batch": 0,
+      "code": "22130c7d2d7165cea42605be6fdfa37f1a01880887df0a930a6c13f39f0b1d33",
+      "dataset": "81c13adfcc0468eb6dfda35af285f0f44feea6197b9e8249f1cdbe533cdb9d35",
+      "epochs": 20,
+      "patience": 4,
+      "split_sources": {
+        "external": "casp16",
+        "internal": "3drobot",
+        "train": "3drobot",
+        "validation": "3drobot"
+      },
+      "targets": [
+        "lddt_ca",
+        "rmsd_A",
+        "tm_fixed",
+        "gdt_ts_fixed",
+        "contact_recall"
+      ]
+    },
+    "seed": 789,
+    "size": "30000",
+    "train_hash": "5c275786b220aabd01cba679417ec8f51fa16d73598346ec653005bb258e7f4d"
+  },
+  "tests": {
+    "external": {
+      "metrics": {
+        "contact_recall": {
+          "kendall": 0.23545579386351265,
+          "mae": 0.700508994778317,
+          "pearson": 0.06580002161589,
+          "r2": -418.5585998881702,
+          "ranking_groups": 19,
+          "relative_l2": 4.380880558176531,
+          "rmse": 3.7313982448584224,
+          "spearman": 0.36658480904606067,
+          "top1_regret": 0.15756701858175037,
+          "top5_groups": 19,
+          "top5_success": 0.05263157894736842
+        },
+        "gdt_ts_fixed": {
+          "kendall": 0.184348503923108,
+          "mae": 0.8425566434407005,
+          "pearson": 0.07260825009209908,
+          "r2": -237.96768992708687,
+          "ranking_groups": 19,
+          "relative_l2": 4.7832276209830145,
+          "rmse": 3.623519730952548,
+          "spearman": 0.2790322071066566,
+          "top1_regret": 0.3024618218799955,
+          "top5_groups": 19,
+          "top5_success": 0.0
+        },
+        "lddt_ca": {
+          "kendall": 0.19743912278593487,
+          "mae": 0.6623820658120981,
+          "pearson": 0.07941931737417032,
+          "r2": -326.32982883357965,
+          "ranking_groups": 19,
+          "relative_l2": 3.4892748378827108,
+          "rmse": 2.95541134375735,
+          "spearman": 0.2950053104723886,
+          "top1_regret": 0.22637078636570981,
+          "top5_groups": 19,
+          "top5_success": 0.0
+        },
+        "rmsd_A": {
+          "kendall": 0.2965400599278715,
+          "mae": 14.114655524280021,
+          "pearson": 0.1473154673106578,
+          "r2": -5.141766215379696,
+          "ranking_groups": 19,
+          "relative_l2": 2.2185296139431188,
+          "rmse": 50.354805293749756,
+          "spearman": 0.4391836129494304,
+          "top1_regret": 12.42989970665229,
+          "top5_groups": 19,
+          "top5_success": 0.05263157894736842
+        },
+        "tm_fixed": {
+          "kendall": 0.21870340745947087,
+          "mae": 0.810790617773945,
+          "pearson": 0.06940252635417615,
+          "r2": -243.50288156641778,
+          "ranking_groups": 19,
+          "relative_l2": 3.960069451128381,
+          "rmse": 3.2605062659013484,
+          "spearman": 0.32872334996622554,
+          "top1_regret": 0.28802266207180527,
+          "top5_groups": 19,
+          "top5_success": 0.0
+        }
+      },
+      "n": 6740,
+      "proteins": 19,
+      "seconds": 0.018975920999992013
+    },
+    "internal": {
+      "metrics": {
+        "contact_recall": {
+          "kendall": 0.4950817207671425,
+          "mae": 0.16272755445560647,
+          "pearson": 0.6869815696300731,
+          "r2": 0.4662106467326421,
+          "ranking_groups": 30,
+          "relative_l2": 0.3536393524708615,
+          "rmse": 0.2014103868830277,
+          "spearman": 0.6866024845204814,
+          "top1_regret": 0.12173312703768412,
+          "top5_groups": 30,
+          "top5_success": 0.6666666666666666
+        },
+        "gdt_ts_fixed": {
+          "kendall": 0.4460847554409895,
+          "mae": 0.137706904542115,
+          "pearson": 0.6427505094924526,
+          "r2": 0.40789855178442047,
+          "ranking_groups": 30,
+          "relative_l2": 0.29158680088559796,
+          "rmse": 0.1710340346776961,
+          "spearman": 0.6274893966853294,
+          "top1_regret": 0.14871002435684205,
+          "top5_groups": 30,
+          "top5_success": 0.5333333333333333
+        },
+        "lddt_ca": {
+          "kendall": 0.44512483066133324,
+          "mae": 0.10865994454754724,
+          "pearson": 0.6444210497405259,
+          "r2": 0.4117750265167376,
+          "ranking_groups": 30,
+          "relative_l2": 0.222202433697666,
+          "rmse": 0.1348312580475682,
+          "spearman": 0.625531206781638,
+          "top1_regret": 0.1308056592941284,
+          "top5_groups": 30,
+          "top5_success": 0.5333333333333333
+        },
+        "rmsd_A": {
+          "kendall": 0.4060468647650664,
+          "mae": 2.206666848513815,
+          "pearson": 0.5856660356307966,
+          "r2": 0.34027391894770975,
+          "ranking_groups": 30,
+          "relative_l2": 0.38131993218563487,
+          "rmse": 2.6801908128604377,
+          "spearman": 0.5803954420967404,
+          "top1_regret": 2.4991612205902736,
+          "top5_groups": 30,
+          "top5_success": 0.5
+        },
+        "tm_fixed": {
+          "kendall": 0.48101498197423065,
+          "mae": 0.12809643041921986,
+          "pearson": 0.6736724543511652,
+          "r2": 0.45037907490143436,
+          "ranking_groups": 30,
+          "relative_l2": 0.24502999656992802,
+          "rmse": 0.15791013511890095,
+          "spearman": 0.6739109083995979,
+          "top1_regret": 0.1389411230882009,
+          "top5_groups": 30,
+          "top5_success": 0.5333333333333333
+        }
+      },
+      "n": 9000,
+      "proteins": 30,
+      "seconds": 0.01543035300005613
+    }
+  },
+  "threads": 8,
+  "torch": "2.13.0+xpu",
+  "train_seconds": 0.5125485639999852
+}
