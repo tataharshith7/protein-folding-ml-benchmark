@@ -1,0 +1,187 @@
+{
+  "backend": "torch + CPU linear algebra",
+  "category": "Kernel",
+  "device": "xpu",
+  "hardware": "Intel(R) Graphics [0x7d51]",
+  "n_train": 20000,
+  "name": "Nystrom kernel ridge",
+  "parameters": 645,
+  "peak_xpu_mib": 18.796875,
+  "process_peak_rss_mib": 2000.85546875,
+  "rank": null,
+  "signature": {
+    "model": "M07",
+    "protocol": {
+      "batch": 0,
+      "code": "22130c7d2d7165cea42605be6fdfa37f1a01880887df0a930a6c13f39f0b1d33",
+      "dataset": "81c13adfcc0468eb6dfda35af285f0f44feea6197b9e8249f1cdbe533cdb9d35",
+      "epochs": 20,
+      "patience": 4,
+      "split_sources": {
+        "external": "casp16",
+        "internal": "3drobot",
+        "train": "3drobot",
+        "validation": "3drobot"
+      },
+      "targets": [
+        "lddt_ca",
+        "rmsd_A",
+        "tm_fixed",
+        "gdt_ts_fixed",
+        "contact_recall"
+      ]
+    },
+    "seed": 42,
+    "size": "20000",
+    "train_hash": "62b5f19fc3e7df1765b42d986301402b189aff3429e59e4c6ef831f55c053784"
+  },
+  "tests": {
+    "external": {
+      "metrics": {
+        "contact_recall": {
+          "kendall": 0.09751807918299069,
+          "mae": 0.31557607854549286,
+          "pearson": 0.09316767188540939,
+          "r2": -3.0448353546333395,
+          "ranking_groups": 19,
+          "relative_l2": 0.43014563783122084,
+          "rmse": 0.3663749003704863,
+          "spearman": 0.16543694514584853,
+          "top1_regret": 0.17299978121330864,
+          "top5_groups": 19,
+          "top5_success": 0.05263157894736842
+        },
+        "gdt_ts_fixed": {
+          "kendall": 0.33402309931163,
+          "mae": 0.17772816213439233,
+          "pearson": 0.4418588995470233,
+          "r2": 0.09829605685865239,
+          "ranking_groups": 19,
+          "relative_l2": 0.2938214110298015,
+          "rmse": 0.22258352823778066,
+          "spearman": 0.5067442219815348,
+          "top1_regret": 0.2899011573509166,
+          "top5_groups": 19,
+          "top5_success": 0.0
+        },
+        "lddt_ca": {
+          "kendall": 0.15989060841713149,
+          "mae": 0.17304088303968532,
+          "pearson": 0.11484268981718478,
+          "r2": -0.5430416813458565,
+          "ranking_groups": 19,
+          "relative_l2": 0.239569328590719,
+          "rmse": 0.20291491620160618,
+          "spearman": 0.26303031729361,
+          "top1_regret": 0.15377062559127808,
+          "top5_groups": 19,
+          "top5_success": 0.0
+        },
+        "rmsd_A": {
+          "kendall": 0.289199069049102,
+          "mae": 8.15115087787546,
+          "pearson": 0.26066203770045726,
+          "r2": -0.04042777865855829,
+          "ranking_groups": 19,
+          "relative_l2": 0.9131130700588315,
+          "rmse": 20.72527252510654,
+          "spearman": 0.43693656181904583,
+          "top1_regret": 17.181862089194748,
+          "top5_groups": 19,
+          "top5_success": 0.0
+        },
+        "tm_fixed": {
+          "kendall": 0.21725100766622402,
+          "mae": 0.17922831567816813,
+          "pearson": 0.3242266020548783,
+          "r2": -0.15866190991212736,
+          "ranking_groups": 19,
+          "relative_l2": 0.2726083641718461,
+          "rmse": 0.22445093210831316,
+          "spearman": 0.34185180340846516,
+          "top1_regret": 0.27956850042468623,
+          "top5_groups": 19,
+          "top5_success": 0.0
+        }
+      },
+      "n": 6740,
+      "proteins": 19,
+      "seconds": 0.023873932000014975
+    },
+    "internal": {
+      "metrics": {
+        "contact_recall": {
+          "kendall": 0.43413786901084317,
+          "mae": 0.17691864892695514,
+          "pearson": 0.6230700536014029,
+          "r2": 0.38376391953911426,
+          "ranking_groups": 30,
+          "relative_l2": 0.3799698997894876,
+          "rmse": 0.21640658480396838,
+          "spearman": 0.6149584234103845,
+          "top1_regret": 0.13460580011208853,
+          "top5_groups": 30,
+          "top5_success": 0.43333333333333335
+        },
+        "gdt_ts_fixed": {
+          "kendall": 0.3956408307009011,
+          "mae": 0.14622567712763945,
+          "pearson": 0.5820185818601544,
+          "r2": 0.33578700440225795,
+          "ranking_groups": 30,
+          "relative_l2": 0.3088328460425397,
+          "rmse": 0.1811499270173591,
+          "spearman": 0.5643362485641793,
+          "top1_regret": 0.16176100174585978,
+          "top5_groups": 30,
+          "top5_success": 0.36666666666666664
+        },
+        "lddt_ca": {
+          "kendall": 0.3933460924309364,
+          "mae": 0.11565205922391679,
+          "pearson": 0.5820285843991089,
+          "r2": 0.33711766753246597,
+          "ranking_groups": 30,
+          "relative_l2": 0.23588227292925812,
+          "rmse": 0.143132111925675,
+          "spearman": 0.5612647529708347,
+          "top1_regret": 0.1521067182223002,
+          "top5_groups": 30,
+          "top5_success": 0.36666666666666664
+        },
+        "rmsd_A": {
+          "kendall": 0.36308913336049686,
+          "mae": 2.3171653514703117,
+          "pearson": 0.5299349605883169,
+          "r2": 0.2801625096687371,
+          "ranking_groups": 30,
+          "relative_l2": 0.39831339459433857,
+          "rmse": 2.7996330921177517,
+          "spearman": 0.5238391540720885,
+          "top1_regret": 1.9554993251959483,
+          "top5_groups": 30,
+          "top5_success": 0.4
+        },
+        "tm_fixed": {
+          "kendall": 0.43086446832762093,
+          "mae": 0.13713595460024144,
+          "pearson": 0.614363756273469,
+          "r2": 0.37587815453174633,
+          "ranking_groups": 30,
+          "relative_l2": 0.26110928561520824,
+          "rmse": 0.1682724692873685,
+          "spearman": 0.6156077744522689,
+          "top1_regret": 0.13483202159404756,
+          "top5_groups": 30,
+          "top5_success": 0.36666666666666664
+        }
+      },
+      "n": 9000,
+      "proteins": 30,
+      "seconds": 0.03089130600005774
+    }
+  },
+  "threads": 8,
+  "torch": "2.13.0+xpu",
+  "train_seconds": 0.3786977920000254
+}
