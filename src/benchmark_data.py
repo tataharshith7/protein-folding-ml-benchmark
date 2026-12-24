@@ -5,6 +5,8 @@ import hashlib
 import json
 import os
 import re
+import tarfile
+import tempfile
 from collections import Counter, defaultdict
 from concurrent.futures import ProcessPoolExecutor
 from contextlib import nullcontext
@@ -18,7 +20,7 @@ from .protocol import SPLIT_SOURCES
 from .structure import Reference, features, read
 
 SOURCES = ("3drobot", "casp16")
-CASP = re.compile(r"^(T\d{4}(?:v\d+)?)(?=TS|[._-]|$)", re.I)
+CASP = re.compile(r"^(T\d{4}(?:[_-]?v\d+)?)(?=TS|[._-]|$)", re.I)
 EXT = re.compile(r"\.(?:pdb|ent|cif|mmcif)(?:\.gz)?$", re.I)
 NATIVE = re.compile(
     r"(^|[._-])(native|nat|reference|experimental|native_structure)([._-]|$)", re.I
@@ -34,6 +36,42 @@ def atomic_json(path, obj):
     tmp = path.with_suffix(".tmp")
     tmp.write_text(json.dumps(obj, sort_keys=True, indent=2, allow_nan=False) + "\n")
     tmp.replace(path)
+
+
+def unpack_robot(folder):
+    """Expand per-protein archives once, leaving originals and existing folders intact."""
+    archives = sorted(folder.rglob("*.tar.bz2"))
+    for i, archive in enumerate(archives, 1):
+        dest = archive.with_name(archive.name.removesuffix(".tar.bz2"))
+        if dest.is_dir() and any(dest.iterdir()):
+            continue
+        print(f"Unpacking 3DRobot {i}/{len(archives)} {archive.name}", flush=True)
+        with tempfile.TemporaryDirectory(dir=archive.parent, prefix=".robot-") as tmp:
+            with tarfile.open(archive, "r:bz2") as tar:
+                for member in tar:
+                    if not (member.isfile() or member.isdir()):
+                        raise ValueError(
+                            f"Unexpected entry in {archive}: {member.name}"
+                        )
+                    tar.extract(member, tmp, filter="data")
+            if not any(p.is_file() for p in Path(tmp).rglob("*")):
+                raise ValueError(f"No files in {archive}")
+            Path(tmp).rename(dest)
+
+
+def casp_key(name):
+    match = CASP.match(name)
+    return re.sub("[-_]", "", match[1].upper()) if match else None
+
+
+def prediction_key(path, root):
+    """Resolve explicit version tags, including those on enclosing target folders."""
+    keys = [casp_key(name) for name in path.relative_to(root).parts]
+    keys = {key for key in keys if key}
+    versions = {key for key in keys if "V" in key}
+    if len({key.split("V")[0] for key in keys}) != 1 or len(versions) > 1:
+        return None
+    return next(iter(versions or keys))
 
 
 def discover(root, issues):
@@ -61,10 +99,11 @@ def discover(root, issues):
     else:
         base = root / "interim"
         src = "3drobot"
+        unpack_robot(base / src)
         refs = {}
         dirs = []
         for here, sub, files in os.walk(base / src):
-            sub.sort()
+            sub[:] = sorted(d for d in sub if not d.startswith(".robot-"))
             folder = Path(here)
             names = sorted(
                 f
@@ -76,7 +115,7 @@ def discover(root, issues):
                 and not f.startswith(".")
             )
             if not names:
-                if files and not sub:
+                if files and not sub and not all(f.endswith(".tar.bz2") for f in files):
                     issues.append(
                         [
                             src,
@@ -117,7 +156,7 @@ def discover(root, issues):
             m = CASP.match(p.name)
             if not m or not p.is_file() or not (EXT.search(p.name) or p.name == m[1]):
                 continue
-            key = m[1].upper()
+            key = casp_key(p.name)
             if key in refs:
                 raise ValueError(
                     f"Ambiguous CASP references for {key}, supply pairs.csv"
@@ -126,11 +165,13 @@ def discover(root, issues):
         for p in sorted((base / "casp16/predictions").rglob("*")):
             if not p.is_file() or p.name.startswith("."):
                 continue
-            m = CASP.match(p.name) or CASP.match(p.parent.name)
-            if not m or m[1].upper() not in refs:
-                issues.append(["casp16", str(p), "no matching monomer target"])
+            key = prediction_key(p, base / "casp16/predictions")
+            if key not in refs:
+                reason = "no matching monomer target"
+                if key and any(k.startswith(key + "V") for k in refs):
+                    reason = "unversioned prediction with versioned references, supply explicit pairs.csv"
+                issues.append(["casp16", str(p), reason])
                 continue
-            key = m[1].upper()
             add("casp16", key, refs[key], [p])
         for key in refs:
             if ("casp16", key) not in groups:
